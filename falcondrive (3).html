@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falcon EV — The 48-Hour Handover</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050810;--surface:#0a0f1e;--electric:#00d4ff;--electric2:#0066ff;--orange:#ff6b2b;--white:#e8f0ff;--muted:rgba(232,240,255,0.45);--border:rgba(0,212,255,0.12);}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;overflow-x:hidden;cursor:none;}
+#cur{width:10px;height:10px;background:var(--electric);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;}
+#cur2{width:32px;height:32px;border:1px solid rgba(0,212,255,0.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:20px 60px;background:linear-gradient(to bottom,rgba(5,8,16,0.95),transparent);backdrop-filter:blur(8px);}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,var(--electric),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--electric);}
+.nav-btn{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;background:transparent;border:1px solid var(--electric);color:var(--electric);padding:10px 24px;cursor:none;transition:all .25s;position:relative;overflow:hidden;}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--electric);transform:scaleX(0);transform-origin:left;transition:transform .3s ease;z-index:0;}
+.nav-btn:hover::before{transform:scaleX(1);}
+.nav-btn:hover{color:var(--bg);}
+.nav-btn span{position:relative;z-index:1;}
+
+/* TICKER */
+.ticker{background:var(--electric);padding:10px 0;overflow:hidden;position:relative;z-index:10;}
+.ticker-inner{display:inline-flex;animation:tick 28s linear infinite;white-space:nowrap;}
+.t-item{display:inline-block;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--bg);margin:0 40px;}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* HERO */
+.hero{min-height:100vh;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:0 60px;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 60%,rgba(0,102,255,0.08),transparent 70%),radial-gradient(ellipse 40% 40% at 80% 30%,rgba(0,212,255,0.05),transparent 60%);pointer-events:none;}
+.scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,0.012) 2px,rgba(0,212,255,0.012) 4px);}
+.hero-content{position:relative;z-index:2;max-width:680px;}
+.hero-eyebrow{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--electric);margin-bottom:28px;display:flex;align-items:center;gap:12px;}
+.eyebrow-line{width:40px;height:1px;background:var(--electric);}
+.hero-title{font-family:'Rajdhani',sans-serif;font-size:clamp(64px,8vw,108px);font-weight:700;line-height:.92;letter-spacing:-1px;margin-bottom:28px;}
+.hero-title .t1{display:block;color:var(--white);}
+.hero-title .t2{display:block;background:linear-gradient(90deg,var(--electric),var(--electric2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-title .t3{display:block;color:rgba(232,240,255,.22);font-size:.58em;letter-spacing:6px;font-weight:300;}
+.hero-sub{font-size:17px;line-height:1.75;color:var(--muted);font-weight:300;max-width:520px;margin-bottom:44px;}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;}
+.btn-el{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--electric),var(--electric2));color:var(--bg);border:none;padding:16px 36px;cursor:none;transition:all .25s;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);}
+.btn-el:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,.3);}
+.btn-ol{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;background:transparent;border:1px solid rgba(232,240,255,.2);color:var(--white);padding:16px 36px;cursor:none;transition:all .25s;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);}
+.btn-ol:hover{border-color:var(--electric);color:var(--electric);}
+.hero-stats{position:absolute;bottom:40px;left:60px;right:60px;z-index:2;display:flex;border:1px solid var(--border);background:rgba(10,15,30,.75);backdrop-filter:blur(12px);}
+.hstat{flex:1;padding:20px 24px;border-right:1px solid var(--border);position:relative;overflow:hidden;cursor:none;transition:background .3s;}
+.hstat:last-child{border-right:none;}
+.hstat:hover{background:rgba(0,212,255,.05);}
+.hstat-num{font-family:'Orbitron',sans-serif;font-size:30px;font-weight:900;line-height:1;background:linear-gradient(90deg,var(--electric),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hstat-unit{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--muted);}
+.hstat-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+.hstat-bar{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--electric),var(--electric2));transition:width 1.8s ease;}
+
+/* CAR SECTION */
+.car-section{position:relative;z-index:1;padding:80px 0 60px;overflow:hidden;}
+.car-title-block{text-align:center;padding:0 60px 36px;position:relative;z-index:2;}
+.car-model-name{font-family:'Orbitron',sans-serif;font-size:clamp(40px,5vw,68px);font-weight:900;letter-spacing:8px;background:linear-gradient(180deg,#fff,var(--electric));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.car-tagline{font-family:'Rajdhani',sans-serif;font-size:18px;letter-spacing:4px;color:var(--muted);}
+.spec-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 60px 20px;position:relative;z-index:2;}
+.spec-pill{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;border:1px solid var(--border);padding:8px 18px;color:var(--electric);background:rgba(0,212,255,.04);transition:all .25s;cursor:none;}
+.spec-pill:hover{background:rgba(0,212,255,.1);border-color:var(--electric);transform:translateY(-2px);}
+.color-switcher{display:flex;justify-content:center;gap:10px;padding:16px 60px 0;align-items:center;}
+.color-label{font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:2px;color:var(--muted);margin-right:6px;}
+.color-swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:none;transition:all .25s;}
+.color-swatch.active{border-color:var(--electric);transform:scale(1.2);}
+.color-swatch:hover{transform:scale(1.15);}
+#colorName{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--electric);margin-left:10px;}
+
+.car-scene{position:relative;width:100%;height:500px;display:flex;align-items:center;justify-content:center;}
+.car-svg-wrap{position:relative;z-index:3;animation:carHover 4s ease-in-out infinite;}
+@keyframes carHover{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.ground-glow{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:680px;height:36px;background:radial-gradient(ellipse 100% 100%,rgba(0,212,255,.18),transparent 70%);filter:blur(8px);animation:gp 4s ease-in-out infinite;}
+@keyframes gp{0%,100%{opacity:.5;width:580px;}50%{opacity:1;width:720px;}}
+.feat-dot{width:10px;height:10px;border-radius:50%;background:var(--electric);box-shadow:0 0 12px var(--electric);animation:dp 2s ease-in-out infinite;cursor:none;}
+@keyframes dp{0%,100%{transform:scale(1);box-shadow:0 0 8px var(--electric);}50%{transform:scale(1.4);box-shadow:0 0 20px var(--electric),0 0 40px rgba(0,212,255,.3);}}
+.feat-dot::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(0,212,255,.3);animation:re 2s ease-out infinite;}
+@keyframes re{0%{transform:scale(1);opacity:.8;}100%{transform:scale(2.5);opacity:0;}}
+.feat-label{position:absolute;white-space:nowrap;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;color:var(--electric);background:rgba(5,8,16,.88);border:1px solid rgba(0,212,255,.2);padding:6px 14px;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateY(4px);}
+.feat-dot:hover~.feat-label{opacity:1;transform:translateY(0);}
+
+/* SHARED SECTION */
+.sec{position:relative;z-index:1;padding:120px 60px;}
+.sec-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;max-width:1200px;margin:0 auto;}
+.sec-eyebrow{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:4px;color:var(--electric);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.sec-eyebrow::after{content:'';width:40px;height:1px;background:var(--electric);}
+.sec-h{font-family:'Rajdhani',sans-serif;font-size:clamp(42px,4vw,62px);font-weight:700;line-height:.95;margin-bottom:18px;}
+.sec-h .hl{color:var(--orange);}
+.sec-p{font-size:15px;line-height:1.8;color:var(--muted);font-weight:300;margin-bottom:32px;}
+
+/* HUD FORM */
+.hud-form{display:flex;flex-direction:column;gap:14px;}
+.hud-field{display:flex;flex-direction:column;gap:6px;}
+.hud-label{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:rgba(0,212,255,.6);text-transform:uppercase;}
+.hud-input{background:rgba(0,212,255,.03);border:1px solid rgba(0,212,255,.1);border-left:2px solid var(--electric);color:var(--white);padding:13px 16px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:500;outline:none;transition:all .2s;cursor:none;}
+.hud-input:focus{background:rgba(0,212,255,.06);border-color:var(--electric);box-shadow:0 0 20px rgba(0,212,255,.08);}
+.hud-input::placeholder{color:rgba(232,240,255,.2);}
+.hud-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.hud-select{-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%2300d4ff' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.hud-select option{background:#0a0f1e;}
+.calc-btn{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,var(--orange),#ff3a00);color:white;border:none;padding:17px;cursor:none;transition:all .25s;margin-top:6px;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);}
+.calc-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,107,43,.35);}
+
+/* RESULT HUD */
+.result-hud{background:rgba(10,15,30,.9);border:1px solid rgba(0,212,255,.1);min-height:460px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:36px;transition:border-color .4s;}
+.result-hud::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--electric),transparent);}
+.result-hud::after{content:'ICE';position:absolute;right:-16px;bottom:-16px;font-family:'Orbitron',sans-serif;font-size:140px;font-weight:900;color:rgba(255,107,43,.04);line-height:1;pointer-events:none;}
+.result-hud.lit{border-color:rgba(0,212,255,.3);}
+.hud-idle{text-align:center;color:rgba(232,240,255,.15);}
+.hud-idle-icon{font-size:60px;display:block;margin-bottom:10px;opacity:.3;}
+.hud-idle p{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;}
+.hud-result{display:none;}
+.hud-result.on{display:block;}
+.hud-idle.off{display:none;}
+.score-ring-wrap{display:flex;align-items:center;gap:28px;margin-bottom:24px;}
+.score-ring{position:relative;width:100px;height:100px;flex-shrink:0;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-val{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;color:var(--orange);line-height:1;}
+.score-max{font-size:9px;color:var(--muted);letter-spacing:1px;}
+.score-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;color:var(--orange);margin-bottom:5px;}
+.score-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.hud-rows{margin-bottom:20px;}
+.hud-row-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.hud-row-key{font-size:13px;color:var(--muted);}
+.hud-row-v{font-family:'Orbitron',sans-serif;font-size:13px;}
+.hud-row-v.red{color:var(--orange);}
+.hud-row-v.green{color:#00e5a0;}
+.verdict-box{border-left:2px solid var(--electric);padding:13px 16px;background:rgba(0,212,255,.04);font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:18px;}
+.book-cta-btn{width:100%;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--electric),var(--electric2));color:var(--bg);border:none;padding:15px;cursor:none;transition:all .25s;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);}
+.book-cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,255,.28);}
+
+/* RANGE */
+.range-sec{padding:120px 60px;background:var(--bg);}
+.range-inner{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto;}
+.range-viz{position:relative;height:420px;display:flex;align-items:center;justify-content:center;}
+.range-ring-el{position:absolute;border-radius:50%;border:1px solid;top:50%;left:50%;transform:translate(-50%,-50%);animation:rpa 3s ease-in-out infinite;}
+@keyframes rpa{0%,100%{opacity:.25;}50%{opacity:.65;}}
+.orbit-path{position:absolute;width:300px;height:300px;border-radius:50%;border:1px dashed rgba(0,212,255,.1);animation:os 8s linear infinite;}
+.orbit-dot{position:absolute;top:-5px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:var(--electric);box-shadow:0 0 14px var(--electric);}
+@keyframes os{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.range-center{position:relative;z-index:2;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(0,102,255,.1),rgba(0,212,255,.05) 50%,transparent 70%);border:1px solid rgba(0,212,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(0,212,255,.1),inset 0 0 30px rgba(0,212,255,.05);}
+.range-big{font-family:'Orbitron',sans-serif;font-size:48px;font-weight:900;background:linear-gradient(180deg,#fff,var(--electric));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.range-unit{font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:4px;color:var(--muted);}
+.rcard{position:absolute;background:rgba(10,15,30,.85);border:1px solid var(--border);padding:10px 16px;backdrop-filter:blur(8px);}
+.rcard-num{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--electric);line-height:1;}
+.rcard-label{font-size:8px;letter-spacing:2px;color:var(--muted);margin-top:2px;}
+.hud-slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;outline:none;cursor:none;background:linear-gradient(90deg,var(--electric) var(--pct,25%),rgba(255,255,255,.08) var(--pct,25%));border-radius:0;margin-top:10px;}
+.hud-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--bg);border:2px solid var(--electric);border-radius:50%;cursor:none;box-shadow:0 0 12px rgba(0,212,255,.5);transition:transform .2s;}
+.hud-slider::-webkit-slider-thumb:hover{transform:scale(1.3);}
+.slider-label-row{display:flex;justify-content:space-between;align-items:baseline;}
+.sl-name{font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:1px;color:var(--muted);}
+.sl-val{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:700;color:var(--electric);}
+.sl-unit{font-size:12px;color:var(--muted);}
+.rrg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-top:20px;}
+.rrg-cell{background:var(--surface);padding:18px;text-align:center;transition:background .25s;cursor:none;}
+.rrg-cell:hover{background:rgba(0,212,255,.05);}
+.rrg-num{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:700;color:var(--electric);line-height:1;}
+.rrg-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:5px;}
+.rv-box{margin-top:18px;padding:14px 18px;border-left:2px solid var(--electric);background:rgba(0,212,255,.03);font-size:13px;color:var(--muted);line-height:1.7;}
+
+/* BOOK */
+.book-sec{position:relative;z-index:1;padding:120px 60px;background:var(--surface);overflow:hidden;}
+.book-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,102,255,.06),transparent 70%);}
+.book-inner{position:relative;z-index:2;max-width:780px;margin:0 auto;}
+.book-header{text-align:center;margin-bottom:48px;}
+.booking-card{background:rgba(5,8,16,.8);border:1px solid var(--border);padding:48px;backdrop-filter:blur(12px);position:relative;}
+.booking-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--electric),var(--electric2),transparent);}
+.booking-card::after{content:'';position:absolute;bottom:0;right:0;width:50px;height:50px;border-bottom:1px solid rgba(0,212,255,.3);border-right:1px solid rgba(0,212,255,.3);}
+.book-form{display:flex;flex-direction:column;gap:14px;}
+.book-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.deposit-strip{display:flex;align-items:center;gap:12px;background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.1);padding:13px 18px;margin-top:2px;}
+.deposit-icon{font-size:22px;}
+.deposit-text{font-size:13px;color:var(--muted);line-height:1.5;}
+.deposit-text strong{color:var(--electric);}
+.submit-btn{width:100%;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;background:linear-gradient(90deg,var(--electric),var(--electric2));color:var(--bg);border:none;padding:18px;cursor:none;transition:all .25s;margin-top:6px;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(0,212,255,.28);}
+.success-screen{display:none;text-align:center;padding:56px 36px;}
+.success-screen.show{display:block;}
+.success-bolt{font-size:68px;animation:bp .5s ease;}
+@keyframes bp{0%{transform:scale(0);}70%{transform:scale(1.2);}100%{transform:scale(1);}}
+.success-h{font-family:'Orbitron',sans-serif;font-size:44px;font-weight:900;background:linear-gradient(90deg,var(--electric),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px;margin:14px 0;}
+.success-p{font-size:15px;color:var(--muted);line-height:1.8;max-width:420px;margin:0 auto;}
+
+/* FOOTER */
+footer{position:relative;z-index:1;padding:36px 60px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);}
+.footer-logo{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;background:linear-gradient(90deg,var(--electric),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px;}
+.footer-copy{font-size:11px;letter-spacing:1px;color:rgba(232,240,255,.18);}
+
+/* FADE IN */
+.fi{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;}
+.fi.vis{opacity:1;transform:none;}
+.fi.d1{transition-delay:.12s;}.fi.d2{transition-delay:.24s;}.fi.d3{transition-delay:.36s;}
+
+@media(max-width:900px){
+  nav{padding:16px 24px;}.nav-links{display:none;}
+  .hero,.sec,.range-sec,.book-sec{padding-left:24px;padding-right:24px;}
+  .hero-stats{left:24px;right:24px;}
+  .sec-inner,.range-inner{grid-template-columns:1fr;gap:44px;}
+  .book-row{grid-template-columns:1fr;}
+  .booking-card{padding:28px 20px;}
+  .car-title-block,.spec-pills,.color-switcher{padding-left:24px;padding-right:24px;}
+  .hud-row{grid-template-columns:1fr;}
+  footer{flex-direction:column;gap:16px;text-align:center;}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">FALCON EV</div>
+  <ul class="nav-links">
+    <li><a href="#car">The Car</a></li>
+    <li><a href="#ice">ICE Score</a></li>
+    <li><a href="#range">Range</a></li>
+    <li><a href="#book">Book</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})"><span>BOOK 48-HRS</span></button>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="t-item">⚡ 620KM RANGE</span><span class="t-item">◆ 0–100 IN 4.2S</span><span class="t-item">⚡ 48-HOUR HOME TRIAL</span><span class="t-item">◆ 500HP DUAL MOTOR</span><span class="t-item">⚡ INDIA'S FIRST EV HANDOVER</span><span class="t-item">◆ 20 CITIES</span><span class="t-item">⚡ ZERO RANGE ANXIETY</span><span class="t-item">◆ ₹5,000 REFUNDABLE</span>
+    <span class="t-item">⚡ 620KM RANGE</span><span class="t-item">◆ 0–100 IN 4.2S</span><span class="t-item">⚡ 48-HOUR HOME TRIAL</span><span class="t-item">◆ 500HP DUAL MOTOR</span><span class="t-item">⚡ INDIA'S FIRST EV HANDOVER</span><span class="t-item">◆ 20 CITIES</span><span class="t-item">⚡ ZERO RANGE ANXIETY</span><span class="t-item">◆ ₹5,000 REFUNDABLE</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div><div class="scanlines"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="eyebrow-line"></span>48-HOUR HANDOVER · INDIA FIRST</div>
+    <h1 class="hero-title">
+      <span class="t1">NOT A</span>
+      <span class="t2">TEST DRIVE.</span>
+      <span class="t3">A LIFE TEST.</span>
+    </h1>
+    <p class="hero-sub">Take the Falcon EV home for 48 hours. Do your real commute. Park it in your building. Show it to your family. <em>That's</em> how real decisions are made.</p>
+    <div class="hero-actions">
+      <button class="btn-el" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">CLAIM MY 48 HOURS</button>
+      <button class="btn-ol" onclick="document.getElementById('ice').scrollIntoView({behavior:'smooth'})">CHECK ICE SCORE</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-num">620<span class="hstat-unit">km</span></div><div class="hstat-label">Real Range</div><div class="hstat-bar" style="width:90%"></div></div>
+    <div class="hstat"><div class="hstat-num">4.2<span class="hstat-unit">s</span></div><div class="hstat-label">0–100 km/h</div><div class="hstat-bar" style="width:72%"></div></div>
+    <div class="hstat"><div class="hstat-num">500<span class="hstat-unit">hp</span></div><div class="hstat-label">Dual Motor</div><div class="hstat-bar" style="width:82%"></div></div>
+    <div class="hstat"><div class="hstat-num">48<span class="hstat-unit">hr</span></div><div class="hstat-label">Home Trial</div><div class="hstat-bar" style="width:100%"></div></div>
+    <div class="hstat"><div class="hstat-num">20</div><div class="hstat-label">Cities</div><div class="hstat-bar" style="width:58%"></div></div>
+  </div>
+</section>
+
+<!-- CAR SECTION -->
+<section class="car-section" id="car">
+  <div class="car-title-block fi">
+    <div class="car-model-name">FALCON EV</div>
+    <div class="car-tagline">ELECTRIC SUV · REDEFINED</div>
+  </div>
+  <div class="spec-pills fi d1">
+    <div class="spec-pill">AWD DUAL MOTOR</div>
+    <div class="spec-pill">620KM WLTP</div>
+    <div class="spec-pill">200KW FAST CHARGE</div>
+    <div class="spec-pill">AIR SUSPENSION</div>
+    <div class="spec-pill">LEVEL 2 ADAS</div>
+    <div class="spec-pill">OTA UPDATES</div>
+  </div>
+  <div class="color-switcher fi d2">
+    <span class="color-label">COLOR</span>
+    <div class="color-swatch active" style="background:#1a2a4a" onclick="switchColor(this,'#1a2a4a','DEEP SPACE BLUE')"></div>
+    <div class="color-swatch" style="background:#111111" onclick="switchColor(this,'#111111','PHANTOM BLACK')"></div>
+    <div class="color-swatch" style="background:#b8c4d4" onclick="switchColor(this,'#b8c4d4','ARCTIC WHITE')"></div>
+    <div class="color-swatch" style="background:#1e2e1e" onclick="switchColor(this,'#1e2e1e','FOREST SLATE')"></div>
+    <div class="color-swatch" style="background:#2e1010" onclick="switchColor(this,'#2e1010','CRIMSON DUSK')"></div>
+    <span id="colorName">DEEP SPACE BLUE</span>
+  </div>
+
+  <div class="car-scene" id="carScene">
+    <div class="ground-glow"></div>
+    <div class="car-svg-wrap" id="carWrap">
+      <!-- Full SVG EV SUV -->
+      <svg id="carSvg" width="800" height="320" viewBox="0 0 800 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Drop shadow -->
+        <ellipse cx="400" cy="298" rx="320" ry="16" fill="rgba(0,0,0,0.55)"/>
+
+        <!-- ===== BODY ===== -->
+        <!-- Main body sill -->
+        <rect x="65" y="188" width="670" height="78" rx="5" fill="url(#bodyMain)"/>
+        <!-- Hood -->
+        <path d="M65 220 L140 166 L290 154 L290 220 Z" fill="url(#hoodG)"/>
+        <!-- Cabin / Roof -->
+        <path d="M228 154 L282 96 L375 78 L498 78 L578 96 L608 154 Z" fill="url(#roofG)"/>
+        <!-- Rear quarter -->
+        <path d="M608 154 L665 166 L735 188 L735 220 L608 220 Z" fill="url(#rearG)"/>
+        <!-- Front fascia -->
+        <path d="M65 220 L42 238 L42 264 L75 272 L140 272 L140 220 Z" fill="url(#fasG)"/>
+        <!-- Rear fascia -->
+        <path d="M735 220 L758 238 L758 264 L725 272 L660 272 L660 220 Z" fill="url(#rfasG)"/>
+
+        <!-- ===== GLASS ===== -->
+        <!-- Windshield -->
+        <path d="M290 152 L345 90 L378 80 L378 152 Z" fill="rgba(0,180,220,0.14)" stroke="rgba(0,212,255,0.22)" stroke-width="1.5"/>
+        <path d="M378 80 L498 80 L544 90 L516 152 L378 152 Z" fill="rgba(0,180,220,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="1.5"/>
+        <!-- Rear window -->
+        <path d="M516 152 L558 94 L580 100 L608 152 Z" fill="rgba(0,180,220,0.1)" stroke="rgba(0,212,255,0.15)" stroke-width="1"/>
+        <!-- Glass reflections -->
+        <path d="M378 82 L430 82 L420 100 L378 100 Z" fill="rgba(255,255,255,0.04)"/>
+        <path d="M295 105 L320 88 L330 105 Z" fill="rgba(255,255,255,0.03)"/>
+
+        <!-- ===== DOOR PANELS ===== -->
+        <!-- Door dividers -->
+        <line x1="378" y1="88" x2="378" y2="262" stroke="rgba(0,212,255,0.18)" stroke-width="1.5"/>
+        <line x1="516" y1="152" x2="516" y2="262" stroke="rgba(0,212,255,0.18)" stroke-width="1.5"/>
+        <!-- Door handles (flush) -->
+        <rect x="308" y="208" width="40" height="7" rx="3.5" fill="rgba(0,212,255,0.4)"/>
+        <rect x="436" y="208" width="40" height="7" rx="3.5" fill="rgba(0,212,255,0.4)"/>
+        <rect x="548" y="208" width="34" height="7" rx="3.5" fill="rgba(0,212,255,0.35)"/>
+        <!-- Door crease line -->
+        <path d="M140 210 Q400 200 660 210" stroke="rgba(0,212,255,0.1)" stroke-width="1" fill="none"/>
+
+        <!-- ===== FRONT LIGHTS ===== -->
+        <!-- DRL strip -->
+        <path d="M66 172 L126 166 L126 175 L66 181 Z" fill="url(#drlF)" opacity="0.95"/>
+        <path d="M66 181 L108 176 L112 184 L66 188 Z" fill="rgba(0,212,255,0.55)"/>
+        <!-- Headlight housing -->
+        <path d="M66 165 L130 160 L130 188 L66 192 Z" fill="rgba(0,0,0,0.3)" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+        <!-- Headlight inner glow -->
+        <ellipse cx="98" cy="176" rx="24" ry="10" fill="rgba(0,212,255,0.06)" filter="url(#hg)"/>
+
+        <!-- ===== REAR LIGHTS ===== -->
+        <path d="M734 172 L674 166 L674 175 L734 181 Z" fill="url(#tailL)" opacity="0.95"/>
+        <path d="M734 181 L692 176 L688 184 L734 188 Z" fill="rgba(255,50,0,0.55)"/>
+        <!-- Light bar connecting tail lights -->
+        <line x1="674" y1="170" x2="734" y2="170" stroke="rgba(255,80,0,0.25)" stroke-width="1.5"/>
+
+        <!-- ===== GRILLE ===== -->
+        <rect x="66" y="238" width="68" height="28" rx="2" fill="rgba(0,0,0,0.45)" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+        <line x1="68" y1="246" x2="132" y2="246" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+        <line x1="68" y1="252" x2="132" y2="252" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+        <line x1="68" y1="258" x2="132" y2="258" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+        <!-- Badge -->
+        <circle cx="100" cy="252" r="9" fill="none" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <text x="100" y="256" font-family="Orbitron,sans-serif" font-size="8" fill="rgba(0,212,255,0.7)" text-anchor="middle" font-weight="700">O</text>
+
+        <!-- ===== CHARGE PORT ===== -->
+        <rect x="138" y="200" width="13" height="20" rx="2.5" fill="rgba(0,212,255,0.07)" stroke="rgba(0,212,255,0.35)" stroke-width="1.2" id="cport"/>
+
+        <!-- ===== ROOF RAILS ===== -->
+        <rect x="284" y="76" width="232" height="5" rx="2.5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+        <!-- ===== SIDE SKIRT ===== -->
+        <rect x="140" y="264" width="520" height="8" rx="0" fill="rgba(0,212,255,0.06)" stroke="rgba(0,212,255,0.08)" stroke-width="1"/>
+        <!-- Skirt light strip -->
+        <line x1="140" y1="268" x2="660" y2="268" stroke="url(#skirtL)" stroke-width="2" opacity="0.65"/>
+
+        <!-- ===== WHEELS ===== -->
+        <!-- Front wheel -->
+        <circle cx="192" cy="282" r="52" fill="#0c1118" stroke="rgba(0,212,255,0.18)" stroke-width="2.5"/>
+        <circle cx="192" cy="282" r="40" fill="#090e16" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+        <circle cx="192" cy="282" r="20" fill="url(#rimA)"/>
+        <g id="fw" style="transform-origin:192px 282px">
+          <line x1="192" y1="262" x2="192" y2="302" stroke="rgba(0,212,255,0.55)" stroke-width="2.5"/>
+          <line x1="192" y1="262" x2="192" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(36,192,282)"/>
+          <line x1="192" y1="262" x2="192" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(72,192,282)"/>
+          <line x1="192" y1="262" x2="192" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(108,192,282)"/>
+          <line x1="192" y1="262" x2="192" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(144,192,282)"/>
+        </g>
+        <circle cx="192" cy="282" r="7" fill="var(--electric)" opacity="0.6"/>
+        <circle cx="192" cy="282" r="3.5" fill="var(--electric)"/>
+        <!-- Tyre tread hint -->
+        <circle cx="192" cy="282" r="52" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="6" stroke-dasharray="4 8"/>
+
+        <!-- Rear wheel -->
+        <circle cx="614" cy="282" r="52" fill="#0c1118" stroke="rgba(0,212,255,0.18)" stroke-width="2.5"/>
+        <circle cx="614" cy="282" r="40" fill="#090e16" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+        <circle cx="614" cy="282" r="20" fill="url(#rimB)"/>
+        <g id="rw" style="transform-origin:614px 282px">
+          <line x1="614" y1="262" x2="614" y2="302" stroke="rgba(0,212,255,0.55)" stroke-width="2.5"/>
+          <line x1="614" y1="262" x2="614" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(36,614,282)"/>
+          <line x1="614" y1="262" x2="614" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(72,614,282)"/>
+          <line x1="614" y1="262" x2="614" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(108,614,282)"/>
+          <line x1="614" y1="262" x2="614" y2="302" stroke="rgba(0,212,255,0.45)" stroke-width="2" transform="rotate(144,614,282)"/>
+        </g>
+        <circle cx="614" cy="282" r="7" fill="var(--electric)" opacity="0.6"/>
+        <circle cx="614" cy="282" r="3.5" fill="var(--electric)"/>
+        <circle cx="614" cy="282" r="52" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="6" stroke-dasharray="4 8"/>
+
+        <!-- ===== DEFS ===== -->
+        <defs>
+          <linearGradient id="bodyMain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e3050" id="bTop"/>
+            <stop offset="100%" stop-color="#0e1e38" id="bBot"/>
+          </linearGradient>
+          <linearGradient id="hoodG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0c1828" id="hS"/>
+            <stop offset="100%" stop-color="#1e3050" id="hE"/>
+          </linearGradient>
+          <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#243a58" id="rT"/>
+            <stop offset="100%" stop-color="#162840" id="rB"/>
+          </linearGradient>
+          <linearGradient id="rearG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1e3050"/>
+            <stop offset="100%" stop-color="#0c1828"/>
+          </linearGradient>
+          <linearGradient id="fasG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#080e1c"/>
+            <stop offset="100%" stop-color="#12202e"/>
+          </linearGradient>
+          <linearGradient id="rfasG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#12202e"/>
+            <stop offset="100%" stop-color="#080e1c"/>
+          </linearGradient>
+          <linearGradient id="drlF" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(0,212,255,0.05)"/>
+            <stop offset="100%" stop-color="rgba(0,212,255,0.95)"/>
+          </linearGradient>
+          <linearGradient id="tailL" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(255,60,0,0.95)"/>
+            <stop offset="100%" stop-color="rgba(255,60,0,0.05)"/>
+          </linearGradient>
+          <linearGradient id="rimA" cx="50%" cy="50%" r="50%" gradientUnits="objectBoundingBox">
+            <stop offset="0%" stop-color="#1c2c44"/>
+            <stop offset="100%" stop-color="#08101e"/>
+          </linearGradient>
+          <linearGradient id="rimB" cx="50%" cy="50%" r="50%" gradientUnits="objectBoundingBox">
+            <stop offset="0%" stop-color="#1c2c44"/>
+            <stop offset="100%" stop-color="#08101e"/>
+          </linearGradient>
+          <linearGradient id="skirtL" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="25%" stop-color="rgba(0,212,255,0.7)"/>
+            <stop offset="75%" stop-color="rgba(0,212,255,0.7)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <filter id="hg" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6"/>
+          </filter>
+        </defs>
+      </svg>
+
+      <!-- Feature hotspots -->
+      <div style="position:absolute;inset:0;pointer-events:none;">
+        <div style="position:absolute;left:34%;top:70%;pointer-events:all;position:absolute;">
+          <div class="feat-dot" style="position:relative;"></div>
+          <div class="feat-label" style="position:absolute;left:22px;top:-8px;">100kWh Solid-State Battery</div>
+        </div>
+        <div style="position:absolute;left:17%;top:64%;pointer-events:all;">
+          <div class="feat-dot" style="position:relative;"></div>
+          <div class="feat-label" style="position:absolute;left:22px;top:-8px;">250kW Front Motor</div>
+        </div>
+        <div style="position:absolute;left:72%;top:64%;pointer-events:all;">
+          <div class="feat-dot" style="position:relative;"></div>
+          <div class="feat-label" style="position:absolute;right:22px;top:-8px;left:auto;">250kW Rear Motor</div>
+        </div>
+        <div style="position:absolute;left:52%;top:36%;pointer-events:all;">
+          <div class="feat-dot" style="position:relative;"></div>
+          <div class="feat-label" style="position:absolute;left:22px;top:-8px;">15.6" OLED Cockpit Display</div>
+        </div>
+        <div style="position:absolute;left:16%;top:58%;pointer-events:all;">
+          <div class="feat-dot" style="position:relative;"></div>
+          <div class="feat-label" style="position:absolute;left:22px;top:-8px;">200kW DC Fast Charge</div>
+        </div>
+        <div style="position:absolute;left:43%;top:26%;pointer-events:all;">
+          <div class="feat-dot" style="position:relative;"></div>
+          <div class="feat-label" style="position:absolute;left:22px;top:-8px;">Panoramic Glass Roof</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ICE SCORE -->
+<section class="sec" style="background:linear-gradient(180deg,var(--bg),var(--surface));" id="ice">
+  <div class="sec-inner">
+    <div class="fi">
+      <div class="sec-eyebrow">ICE Score Calculator</div>
+      <h2 class="sec-h">HOW MUCH IS<br>YOUR OLD CAR<br><span class="hl">BURNING?</span></h2>
+      <p class="sec-p">Three questions. We calculate your Internal Combustion Engine cost score and show you exactly what you'd save with the Falcon EV.</p>
+      <div class="hud-form">
+        <div class="hud-row">
+          <div class="hud-field"><label class="hud-label">Fuel spend / month (₹)</label><input type="number" class="hud-input" id="fuelCost" placeholder="e.g. 4500" min="0"/></div>
+          <div class="hud-field"><label class="hud-label">KM driven / month</label><input type="number" class="hud-input" id="kmDriven" placeholder="e.g. 1200" min="0"/></div>
+        </div>
+        <div class="hud-field"><label class="hud-label">Last service cost (₹)</label><input type="number" class="hud-input" id="serviceCost" placeholder="e.g. 6000" min="0"/></div>
+        <div class="hud-field">
+          <label class="hud-label">Vehicle type</label>
+          <select class="hud-input hud-select" id="vType">
+            <option value="">Select your vehicle</option>
+            <option>Hatchback / Sedan</option><option>SUV / Crossover</option>
+            <option>Premium / Luxury</option><option>Motorcycle / Scooter</option>
+          </select>
+        </div>
+        <button class="calc-btn" onclick="calcICE()">CALCULATE ICE SCORE →</button>
+      </div>
+    </div>
+    <div class="fi d2">
+      <div class="result-hud" id="rHUD">
+        <div class="hud-idle" id="hIdle"><span class="hud-idle-icon">⚡</span><p>AWAITING YOUR DATA</p></div>
+        <div class="hud-result" id="hResult">
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/><circle cx="50" cy="50" r="44" stroke="url(#sg)" stroke-width="6" fill="none" stroke-dasharray="276.5" stroke-dashoffset="276.5" id="sArc" stroke-linecap="round"/><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff6b2b"/><stop offset="100%" stop-color="#ff2200"/></linearGradient></defs></svg>
+              <div class="score-ring-center"><div class="score-val" id="sVal">—</div><div class="score-max">/100</div></div>
+            </div>
+            <div><div class="score-title" id="sTitle">ICE SCORE</div><div class="score-desc" id="sDesc">Your combustion cost index</div></div>
+          </div>
+          <div class="hud-rows" id="hRows"></div>
+          <div class="verdict-box" id="vBox"></div>
+          <button class="book-cta-btn" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">BOOK MY 48-HOUR HANDOVER →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RANGE -->
+<section class="range-sec" id="range">
+  <div class="range-inner">
+    <div class="range-viz fi">
+      <div class="range-ring-el" style="width:370px;height:370px;border-color:rgba(0,212,255,0.06);animation-delay:0s;"></div>
+      <div class="range-ring-el" style="width:300px;height:300px;border-color:rgba(0,212,255,0.09);animation-delay:.5s;"></div>
+      <div class="range-ring-el" style="width:230px;height:230px;border-color:rgba(0,212,255,0.12);animation-delay:1s;"></div>
+      <div class="orbit-path"><div class="orbit-dot"></div></div>
+      <div class="range-center">
+        <div class="range-big" id="rNum">620</div>
+        <div class="range-unit">KM RANGE</div>
+      </div>
+      <div class="rcard" style="top:8%;left:2%;"><div class="rcard-num" id="rc1">10.3</div><div class="rcard-label">DAYS/CHARGE</div></div>
+      <div class="rcard" style="top:8%;right:2%;"><div class="rcard-num" id="rc2">2.1</div><div class="rcard-label">WEEKS/CHARGE</div></div>
+      <div class="rcard" style="bottom:8%;left:4%;"><div class="rcard-num" id="rc3">20+</div><div class="rcard-label">TRIPS/CHARGE</div></div>
+      <div class="rcard" style="bottom:8%;right:4%;"><div class="rcard-num">200</div><div class="rcard-label">KW FAST CHARGE</div></div>
+    </div>
+    <div class="fi d2">
+      <div class="sec-eyebrow">Range Mapper</div>
+      <h2 class="sec-h">DOES <span style="color:var(--electric)">620KM</span><br>FIT YOUR<br>REAL LIFE?</h2>
+      <p class="sec-p">Drag to your daily commute distance. We'll show exactly how the Falcon EV's range maps to your actual life.</p>
+      <div>
+        <div class="slider-label-row"><span class="sl-name">Daily commute</span><span><span class="sl-val" id="cVal">60</span><span class="sl-unit"> km/day</span></span></div>
+        <input type="range" class="hud-slider" id="cSlider" min="10" max="200" value="60" style="--pct:25%" oninput="updRange(this.value)">
+      </div>
+      <div class="rrg">
+        <div class="rrg-cell"><div class="rrg-num" id="rr1">10</div><div class="rrg-label">Trips / Charge</div></div>
+        <div class="rrg-cell"><div class="rrg-num" id="rr2">5.2</div><div class="rrg-label">Work Days</div></div>
+        <div class="rrg-cell"><div class="rrg-num" id="rr3">1.3</div><div class="rrg-label">Weeks / Charge</div></div>
+      </div>
+      <div class="rv-box" id="rVerdict">At 60km/day, you'd charge once every <strong style="color:var(--electric)">10+ days</strong>. Range anxiety? Dissolved.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK -->
+<section class="book-sec" id="book">
+  <div class="book-inner">
+    <div class="book-header fi">
+      <div class="sec-eyebrow" style="justify-content:center;">Book Your Slot</div>
+      <h2 class="sec-h" style="text-align:center;">CLAIM YOUR<br><span style="color:var(--electric)">48 HOURS.</span></h2>
+      <p style="color:var(--muted);font-size:15px;line-height:1.8;max-width:460px;margin:0 auto;">Delivered to your home or office. ₹5,000 fully refundable deposit. No salesperson. No pressure. Just you and the car.</p>
+    </div>
+    <div class="booking-card fi d1">
+      <div id="bFormWrap">
+        <div class="book-form">
+          <div class="book-row">
+            <div class="hud-field"><label class="hud-label">Full Name</label><input type="text" class="hud-input" id="bName" placeholder="Arjun Mehta"/></div>
+            <div class="hud-field"><label class="hud-label">Phone</label><input type="tel" class="hud-input" id="bPhone" placeholder="+91 98765 43210"/></div>
+          </div>
+          <div class="hud-field"><label class="hud-label">Email</label><input type="email" class="hud-input" id="bEmail" placeholder="arjun@email.com"/></div>
+          <div class="book-row">
+            <div class="hud-field">
+              <label class="hud-label">City</label>
+              <select class="hud-input hud-select" id="bCity">
+                <option value="">Select city</option>
+                <option>Mumbai</option><option>Delhi NCR</option><option>Bangalore</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option><option>Kolkata</option><option>Ahmedabad</option><option>Surat</option><option>Jaipur</option><option>Lucknow</option><option>Chandigarh</option><option>Kochi</option><option>Coimbatore</option><option>Indore</option><option>Bhopal</option><option>Nagpur</option><option>Visakhapatnam</option><option>Vadodara</option><option>Thiruvananthapuram</option>
+              </select>
+            </div>
+            <div class="hud-field"><label class="hud-label">Preferred Date</label><input type="date" class="hud-input" id="bDate"/></div>
+          </div>
+          <div class="hud-field"><label class="hud-label">Delivery Address</label><input type="text" class="hud-input" id="bAddr" placeholder="Home or office — your choice"/></div>
+          <div class="deposit-strip"><span class="deposit-icon">🔒</span><span class="deposit-text"><strong>₹5,000 refundable deposit</strong> collected at delivery. 100% returned when the Falcon EV is handed back.</span></div>
+          <button class="submit-btn" onclick="submitBook()">SECURE MY 48-HOUR SLOT →</button>
+        </div>
+      </div>
+      <div class="success-screen" id="sScrn">
+        <div class="success-bolt">⚡</div>
+        <div class="success-h">YOU'RE IN.</div>
+        <p class="success-p">Your 48-hour Falcon EV handover is confirmed. Check your email for delivery details and your personalised First 48 guide. See you on the road.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">FALCON EV · FALCONDRIVE.IN</div>
+  <div class="footer-copy">© 2025 ORION EV · THE 48-HOUR HANDOVER CAMPAIGN</div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cur2.style.left=rx+'px';cur2.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('button,a,input,select,.spec-pill,.color-swatch,.feat-dot,.hstat,.rrg-cell').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';cur.style.background='var(--orange)';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';cur.style.background='var(--electric)';});
+});
+
+// PARTICLES
+const cv=document.getElementById('particles'),cx=cv.getContext('2d');
+cv.width=window.innerWidth;cv.height=window.innerHeight;
+window.addEventListener('resize',()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;});
+const pts=Array.from({length:75},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.4+.4,o:Math.random()*.35+.08}));
+function dp(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(0,212,255,${p.o})`;cx.fill();});
+  pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<110){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.strokeStyle=`rgba(0,212,255,${.06*(1-d/110)})`;cx.lineWidth=.5;cx.stroke();}}));
+  requestAnimationFrame(dp);
+}
+dp();
+
+// WHEELS
+let wa=0;
+(function ws(){wa+=0.7;
+  const fw=document.getElementById('fw'),rw=document.getElementById('rw');
+  if(fw) fw.style.transform=`rotate(${wa}deg)`;
+  if(rw) rw.style.transform=`rotate(${wa}deg)`;
+  requestAnimationFrame(ws);
+})();
+
+// CHARGING PORT PULSE
+let cpOn=false;
+setInterval(()=>{
+  const p=document.getElementById('cport');
+  if(p){cpOn=!cpOn;p.setAttribute('fill',cpOn?'rgba(0,212,255,0.25)':'rgba(0,212,255,0.07)');p.setAttribute('stroke',cpOn?'rgba(0,212,255,0.9)':'rgba(0,212,255,0.35)');}
+},1200);
+
+// COLOR SWITCHER
+function switchColor(el,hex,name){
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('colorName').textContent=name;
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const dark=(dr,dg,db)=>`rgb(${Math.max(0,r+dr)},${Math.max(0,g+dg)},${Math.max(0,b+db)})`;
+  document.getElementById('bTop').setAttribute('stop-color',dark(10,10,10));
+  document.getElementById('bBot').setAttribute('stop-color',dark(-10,-10,-10));
+  document.getElementById('hS').setAttribute('stop-color',dark(-20,-20,-20));
+  document.getElementById('hE').setAttribute('stop-color',dark(10,10,10));
+  document.getElementById('rT').setAttribute('stop-color',dark(20,20,20));
+  document.getElementById('rB').setAttribute('stop-color',dark(0,0,0));
+}
+
+// FADE IN
+const obs=new IntersectionObserver(es=>{es.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('vis'),i*100);});},{threshold:.12});
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+
+// HERO STAT BARS — animate after a tick
+setTimeout(()=>document.querySelectorAll('.hstat-bar').forEach(b=>{}),200);
+
+// PARALLAX
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const hc=document.querySelector('.hero-content');
+  if(hc)hc.style.transform=`translateY(${y*.22}px)`;
+});
+
+// ICE SCORE
+function calcICE(){
+  const fuel=parseFloat(document.getElementById('fuelCost').value)||0;
+  const km=parseFloat(document.getElementById('kmDriven').value)||0;
+  const svc=parseFloat(document.getElementById('serviceCost').value)||0;
+  if(!fuel&&!km&&!svc){alert('Please enter at least one value.');return;}
+  const monthly=fuel+(svc/6);
+  const evCost=km*.8;
+  const saving=(monthly-evCost)*12;
+  const score=Math.min(100,Math.max(8,Math.round((monthly/12000)*100)));
+  document.getElementById('sVal').textContent=score;
+  const arc=document.getElementById('sArc');
+  setTimeout(()=>{arc.style.transition='stroke-dashoffset 1.2s ease';arc.style.strokeDashoffset=276.5-(276.5*score/100);},80);
+  document.getElementById('hRows').innerHTML=`
+    <div class="hud-row-item"><span class="hud-row-key">Monthly ICE cost</span><span class="hud-row-v red">₹${monthly.toLocaleString('en-IN',{maximumFractionDigits:0})}</span></div>
+    <div class="hud-row-item"><span class="hud-row-key">Falcon EV monthly cost</span><span class="hud-row-v green">₹${evCost.toLocaleString('en-IN',{maximumFractionDigits:0})}</span></div>
+    <div class="hud-row-item"><span class="hud-row-key">Annual savings</span><span class="hud-row-v green">₹${Math.max(0,saving).toLocaleString('en-IN',{maximumFractionDigits:0})}</span></div>
+  `;
+  document.getElementById('vBox').innerHTML=score>=70?`<strong style="color:var(--orange)">High ICE Burden.</strong> You're burning serious money every month. The Falcon EV eliminates most of this — and 48 hours will prove it.`
+    :score>=40?`<strong style="color:#ffd060">Moderate cost.</strong> The EV switch pays for itself within 2 years. 48 hours will make the numbers real.`
+    :`<strong style="color:#00e5a0">Low ICE score.</strong> You're relatively efficient — but the Falcon EV still wins on long-term TCO and zero maintenance.`;
+  document.getElementById('sTitle').textContent=score>=70?'HIGH BURDEN':score>=40?'MODERATE':'LOW BURDEN';
+  document.getElementById('sDesc').textContent=score>=70?'Your car costs more than it should':score>=40?'Significant EV savings available':'EV still wins over 5 year TCO';
+  document.getElementById('hIdle').classList.add('off');
+  document.getElementById('hResult').classList.add('on');
+  document.getElementById('rHUD').classList.add('lit');
+}
+
+// RANGE
+function updRange(val){
+  const km=parseInt(val);
+  const pct=((km-10)/190*100).toFixed(0);
+  document.getElementById('cSlider').style.setProperty('--pct',pct+'%');
+  document.getElementById('cVal').textContent=km;
+  const trips=Math.floor(620/km);
+  const days=(620/km/2).toFixed(1);
+  const weeks=(620/km/2/5).toFixed(1);
+  document.getElementById('rr1').textContent=trips;
+  document.getElementById('rr2').textContent=days;
+  document.getElementById('rr3').textContent=weeks;
+  document.getElementById('rc1').textContent=days;
+  document.getElementById('rc2').textContent=weeks;
+  document.getElementById('rc3').textContent=trips>20?'20+':trips;
+  document.getElementById('rVerdict').innerHTML=km<=40
+    ?`At ${km}km/day, you'd charge once every <strong style="color:var(--electric)">${days} work days</strong>. Range anxiety is completely irrelevant for you.`
+    :km<=100?`At ${km}km/day, you'd charge once every <strong style="color:var(--electric)">${days} days</strong>. The 620km covers your commute with massive headroom.`
+    :`At ${km}km/day, charge every <strong style="color:var(--electric)">${days} days</strong>. The 48-hour trial will show real charging infrastructure on your exact route.`;
+}
+
+// BOOKING
+const bd=new Date();bd.setDate(bd.getDate()+3);
+document.getElementById('bDate').min=bd.toISOString().split('T')[0];
+document.getElementById('bDate').value=bd.toISOString().split('T')[0];
+function submitBook(){
+  if(!document.getElementById('bName').value.trim()||!document.getElementById('bPhone').value.trim()||!document.getElementById('bEmail').value.trim()||!document.getElementById('bCity').value){alert('Please fill in your name, phone, email, and city.');return;}
+  document.getElementById('bFormWrap').style.display='none';
+  document.getElementById('sScrn').classList.add('show');
+}
+</script>
+</body>
+</html>
